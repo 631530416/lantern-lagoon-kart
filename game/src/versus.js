@@ -8,26 +8,26 @@
 export const VERSUS_GRACE_SECONDS = 60;
 
 export function duelState(humans, raceTime, graceSeconds = VERSUS_GRACE_SECONDS) {
-  const [a, b] = humans;
-  if (a.finished && b.finished) {
-    return { done: true, winnerIndex: a.finishTime <= b.finishTime ? 0 : 1, reason: 'both-finished' };
-  }
-  const firstFinish = Math.min(
-    a.finished ? a.finishTime : Infinity,
-    b.finished ? b.finishTime : Infinity,
-  );
-  if (Number.isFinite(firstFinish) && raceTime >= firstFinish + graceSeconds) {
-    if (a.finished !== b.finished) {
-      return { done: true, winnerIndex: a.finished ? 0 : 1, reason: 'grace-expired' };
+    const [a, b] = humans;
+    if (a.finished && b.finished) {
+        return {done: true, winnerIndex: a.finishTime <= b.finishTime ? 0 : 1, reason: 'both-finished'};
     }
-    return { done: true, winnerIndex: a.progress >= b.progress ? 0 : 1, reason: 'grace-expired' };
-  }
-  return { done: false, winnerIndex: null, reason: null };
+    const firstFinish = Math.min(
+        a.finished ? a.finishTime : Infinity,
+        b.finished ? b.finishTime : Infinity,
+    );
+    if (Number.isFinite(firstFinish) && raceTime >= firstFinish + graceSeconds) {
+        if (a.finished !== b.finished) {
+            return {done: true, winnerIndex: a.finished ? 0 : 1, reason: 'grace-expired'};
+        }
+        return {done: true, winnerIndex: a.progress >= b.progress ? 0 : 1, reason: 'grace-expired'};
+    }
+    return {done: false, winnerIndex: null, reason: null};
 }
 
 // Seconds left for the trailing human once one has finished, else null.
 export function graceLeft(humans, raceTime, graceSeconds = VERSUS_GRACE_SECONDS) {
-  const finished = humans.filter((h) => h.finished);
-  if (finished.length !== 1) return null;
-  return Math.max(0, finished[0].finishTime + graceSeconds - raceTime);
+    const finished = humans.filter((h) => h.finished);
+    if (finished.length !== 1) return null;
+    return Math.max(0, finished[0].finishTime + graceSeconds - raceTime);
 }
